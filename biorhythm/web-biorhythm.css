@@ -38,21 +38,21 @@
 #bf-biorhythm .bio-vertical-graph { display:block; width:100%; max-width:124px; height:auto; overflow:visible; }
 #bf-biorhythm .bio-reading { color:var(--bio-color); font-size:clamp(18px,5.6vw,25px); line-height:1.4; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #bf-biorhythm .bio-advice-box { border:2px solid #ae9670; border-radius:7px; padding:12px; background:#fffcf4; }
-#bf-biorhythm .bio-advice-heading { margin:0 0 10px; text-align:center; color:#65502b; font-size:20px; }
+#bf-biorhythm .bio-advice-heading { margin:0 0 10px; text-align:center; color:#65502b; font-size:23px; }
 #bf-biorhythm .bio-advice-item + .bio-advice-item { border-top:1px solid #ddd3c3; margin-top:10px; padding-top:10px; }
-#bf-biorhythm .bio-advice-label { display:block; font-size:17px; }
-#bf-biorhythm .bio-advice { font-size:16px; line-height:1.65; margin:4px 0 0; overflow-wrap:anywhere; }
+#bf-biorhythm .bio-advice-label { display:block; font-size:20px; }
+#bf-biorhythm .bio-advice { font-size:20px; line-height:1.75; margin:4px 0 0; overflow-wrap:anywhere; }
 @media(max-width:360px){#bf-biorhythm .bio-results{gap:4px;}#bf-biorhythm .bio-result-head{font-size:18px;}#bf-biorhythm .bio-result-state{font-size:16px;}}
 #bf-biorhythm .bio-chart-details { margin:16px 0; border:1px solid #aaa; border-radius:6px; padding:10px; }
 #bf-biorhythm .bio-chart-details summary { min-height:42px; cursor:pointer; font-weight:700; }
 #bf-biorhythm .bio-chart-details svg { width:100%; height:auto; }
 #bf-biorhythm .bio-main-advice { margin:16px 0; padding:14px; border:4px solid #39834a; border-radius:8px; background:#fffaf0; color:#34291b; overflow-wrap:anywhere; }
-#bf-biorhythm .bio-main-heading { margin:0; text-align:center; font-size:21px; color:#245f33; }
-#bf-biorhythm .bio-main-subtitle { margin:3px 0 12px; text-align:center; font-size:15px; color:#65502b; }
-#bf-biorhythm .bio-main-person { font-size:15px; font-weight:700; color:#65502b; border-bottom:1px solid #ddcfb3; padding-bottom:7px; }
-#bf-biorhythm .bio-main-base,#bf-biorhythm .bio-main-supplement { font-size:16px; line-height:1.75; }
+#bf-biorhythm .bio-main-heading { margin:0; text-align:center; font-size:25px; color:#245f33; }
+#bf-biorhythm .bio-main-subtitle { margin:3px 0 12px; text-align:center; font-size:18px; color:#65502b; }
+#bf-biorhythm .bio-main-person { font-size:18px; font-weight:700; color:#65502b; border-bottom:1px solid #ddcfb3; padding-bottom:7px; }
+#bf-biorhythm .bio-main-base,#bf-biorhythm .bio-main-supplement { font-size:20px; line-height:1.8; }
 #bf-biorhythm .bio-main-extra { border-top:1px solid #ddcfb3; margin-top:12px; padding-top:10px; }
-#bf-biorhythm .bio-main-extra h4 { margin:0; font-size:17px; color:#65502b; }
+#bf-biorhythm .bio-main-extra h4 { margin:0; font-size:20px; color:#65502b; }
 #bf-biorhythm .bio-main-supplement + .bio-main-supplement { border-top:1px dashed #ddcfb3; padding-top:8px; }
 #bf-biorhythm .bio-person-registration { margin:12px 0 0; border:1px solid #c6b28a; border-radius:6px; background:#fff; padding:8px; }
 #bf-biorhythm .bio-person-registration summary { font-size:16px; font-weight:700; min-height:36px; cursor:pointer; }
@@ -65,7 +65,17 @@
 #bf-biorhythm .bio-main-advice .bio-energy-gold { background:linear-gradient(180deg,#b48a32,#82601a 60%,#a47d2d); }
 #bf-biorhythm .bio-main-advice .bio-energy-silver { background:linear-gradient(180deg,#939ca5,#626b75 60%,#858e97); }
 #bf-biorhythm .bio-main-advice .bio-energy-plus { font-size:24px; line-height:1.1; font-weight:800; color:#41634a; }
-#bf-biorhythm .bio-main-advice .bio-daily-art { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:12px 0 2px auto; width:min(100%,370px); }
+#bf-biorhythm .bio-main-advice .bio-daily-art { display:flex; justify-content:center; align-items:center; gap:14px; margin:28px auto 6px; width:min(100%,410px); }
 #bf-biorhythm .bio-main-advice .bio-daily-art img { display:block; min-width:0; height:auto; object-fit:contain; border:0; background:transparent; box-shadow:none; }
-#bf-biorhythm .bio-main-advice .bio-daily-flower { width:38%; max-width:135px; aspect-ratio:1; }
-#bf-biorhythm .bio-main-advice .bio-daily-message { width:calc(62% - 8px); max-width:227px; aspect-ratio:2; }
+#bf-biorhythm .bio-main-advice .bio-daily-flower { width:38%; max-width:150px; aspect-ratio:1; }
+#bf-biorhythm .bio-main-advice .bio-daily-message { width:calc(62% - 14px); max-width:246px; aspect-ratio:2; }
+
+/* WEB版の小画面：本文の可読性を保ち、2枚を横並びで中央に配置する。 */
+@media(max-width:560px){
+  #bf-biorhythm .bio-advice-heading{font-size:21px;}
+  #bf-biorhythm .bio-advice-label,#bf-biorhythm .bio-main-extra h4{font-size:18px;}
+  #bf-biorhythm .bio-advice,#bf-biorhythm .bio-main-base,#bf-biorhythm .bio-main-supplement{font-size:18px;}
+  #bf-biorhythm .bio-main-heading{font-size:23px;}
+  #bf-biorhythm .bio-main-subtitle,#bf-biorhythm .bio-main-person{font-size:16px;}
+  #bf-biorhythm .bio-main-advice .bio-daily-art{margin-top:24px;}
+}
