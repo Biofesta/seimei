@@ -1,0 +1,71 @@
+/* WEB版：御身札のバイオリズム部分だけを適用。 */
+#bf-biorhythm, #bf-biorhythm * {box-sizing:border-box;}
+#bf-biorhythm {width:100%;max-width:680px;margin:0 auto;padding:18px 16px 80px;background:#fff;color:#222;font:18px/1.65 system-ui,'Noto Sans JP','Yu Gothic',Meiryo,sans-serif;overflow-wrap:anywhere;}
+#bf-biorhythm [hidden]{display:none!important;}
+#bf-biorhythm p{margin:10px 0;}
+#bf-biorhythm h3{font-size:20px;margin:16px 0 4px;}
+#bf-biorhythm .bio-home-link{display:block;width:fit-content;margin-left:auto;min-height:44px;padding:8px 12px;border:1px solid #a38b59;border-radius:6px;color:#40331e;text-decoration:none;background:#fff8e9;font-size:15px;}
+#bf-biorhythm .bio-page-title{margin:12px 0 4px;text-align:center;color:#5d1f1f;font-size:clamp(19px,4.7vw,28px);line-height:1.45;}
+#bf-biorhythm .bio-page-subtitle{text-align:center;color:#65502b;font-size:16px;line-height:1.5;}
+#bf-biorhythm .bio-person-registration{margin:12px 0 14px;}
+#bf-biorhythm .bio-person-fields{margin-top:8px;}
+#bf-biorhythm button:disabled{opacity:.65;cursor:default;}
+#bf-biorhythm button:focus-visible,#bf-biorhythm a:focus-visible{outline:2px solid #806022;outline-offset:2px;}
+@media(max-width:560px){#bf-biorhythm{padding:12px 10px 80px;}}
+#bf-biorhythm .bio-form { display:grid; gap:14px; }
+#bf-biorhythm .bio-form label { display:block; font-weight:700; }
+#bf-biorhythm .bio-wheel-help { margin:4px 0 6px; font-size:14px; line-height:1.5; color:#555; }
+#bf-biorhythm .bio-wheel-group { display:grid; gap:6px; margin:8px 0 0; min-width:0; }
+#bf-biorhythm .bio-wheel-birth { grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr)); }
+#bf-biorhythm .bio-wheel-col { min-width:0; text-align:center; }
+#bf-biorhythm .bio-wheel-title { display:block; font-size:16px; font-weight:700; }
+#bf-biorhythm .bio-wheel-frame { position:relative; border:1px solid #a38b59; border-radius:8px; overflow:hidden; background:#fff; }
+#bf-biorhythm .bio-wheel-frame::before { content:''; pointer-events:none; position:absolute; z-index:0; top:44px; left:0; right:0; height:44px; border-block:1px solid #c5a664; background:#fff5db; }
+#bf-biorhythm .bio-wheel { position:relative; z-index:1; height:132px; padding:44px 0; overflow-y:auto; overflow-x:hidden; scroll-snap-type:y mandatory; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+#bf-biorhythm .bio-wheel::-webkit-scrollbar { display:none; }
+#bf-biorhythm .bio-wheel-option { height:44px; display:flex; align-items:center; justify-content:center; scroll-snap-align:center; color:#777; font:500 19px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer; user-select:none; }
+#bf-biorhythm .bio-wheel-option.is-selected { color:#342610; font-weight:800; font-size:23px; }
+#bf-biorhythm .bio-wheel:focus-visible { outline:2px solid #806022; outline-offset:-2px; }
+#bf-biorhythm .bio-button { width:100%; min-height:48px; padding:10px; margin:8px 0; border:1px solid #a38b59; border-radius:7px; background:#fff8e9; color:#40331e; font:700 17px/1.4 system-ui,sans-serif; cursor:pointer; }
+#bf-biorhythm .bio-note,#bf-biorhythm .bio-status { font-size:14px; line-height:1.6; color:#555; overflow-wrap:anywhere; }
+#bf-biorhythm .bio-date { text-align:center; font-weight:700; }
+#bf-biorhythm .bio-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:12px 0 16px; }
+#bf-biorhythm .bio-result { min-width:0; border:3px solid var(--bio-color); border-radius:7px; overflow:hidden; display:flex; flex-direction:column; text-align:center; background:#fff; }
+#bf-biorhythm .bio-result-head,#bf-biorhythm .bio-result-state { background:var(--bio-color); color:#fff; font-weight:700; line-height:1.4; padding:6px 0; }
+#bf-biorhythm .bio-result-head { font-size:20px; }
+#bf-biorhythm .bio-result-state { font-size:18px; }
+#bf-biorhythm .bio-result-body { display:flex; flex-direction:column; align-items:center; flex:1; padding:4px 1px 6px; min-width:0; }
+#bf-biorhythm .bio-vertical-graph { display:block; width:100%; max-width:124px; height:auto; overflow:visible; }
+#bf-biorhythm .bio-reading { color:var(--bio-color); font-size:clamp(18px,5.6vw,25px); line-height:1.4; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#bf-biorhythm .bio-advice-box { border:2px solid #ae9670; border-radius:7px; padding:12px; background:#fffcf4; }
+#bf-biorhythm .bio-advice-heading { margin:0 0 10px; text-align:center; color:#65502b; font-size:20px; }
+#bf-biorhythm .bio-advice-item + .bio-advice-item { border-top:1px solid #ddd3c3; margin-top:10px; padding-top:10px; }
+#bf-biorhythm .bio-advice-label { display:block; font-size:17px; }
+#bf-biorhythm .bio-advice { font-size:16px; line-height:1.65; margin:4px 0 0; overflow-wrap:anywhere; }
+@media(max-width:360px){#bf-biorhythm .bio-results{gap:4px;}#bf-biorhythm .bio-result-head{font-size:18px;}#bf-biorhythm .bio-result-state{font-size:16px;}}
+#bf-biorhythm .bio-chart-details { margin:16px 0; border:1px solid #aaa; border-radius:6px; padding:10px; }
+#bf-biorhythm .bio-chart-details summary { min-height:42px; cursor:pointer; font-weight:700; }
+#bf-biorhythm .bio-chart-details svg { width:100%; height:auto; }
+#bf-biorhythm .bio-main-advice { margin:16px 0; padding:14px; border:4px solid #39834a; border-radius:8px; background:#fffaf0; color:#34291b; overflow-wrap:anywhere; }
+#bf-biorhythm .bio-main-heading { margin:0; text-align:center; font-size:21px; color:#245f33; }
+#bf-biorhythm .bio-main-subtitle { margin:3px 0 12px; text-align:center; font-size:15px; color:#65502b; }
+#bf-biorhythm .bio-main-person { font-size:15px; font-weight:700; color:#65502b; border-bottom:1px solid #ddcfb3; padding-bottom:7px; }
+#bf-biorhythm .bio-main-base,#bf-biorhythm .bio-main-supplement { font-size:16px; line-height:1.75; }
+#bf-biorhythm .bio-main-extra { border-top:1px solid #ddcfb3; margin-top:12px; padding-top:10px; }
+#bf-biorhythm .bio-main-extra h4 { margin:0; font-size:17px; color:#65502b; }
+#bf-biorhythm .bio-main-supplement + .bio-main-supplement { border-top:1px dashed #ddcfb3; padding-top:8px; }
+#bf-biorhythm .bio-person-registration { margin:12px 0 0; border:1px solid #c6b28a; border-radius:6px; background:#fff; padding:8px; }
+#bf-biorhythm .bio-person-registration summary { font-size:16px; font-weight:700; min-height:36px; cursor:pointer; }
+#bf-biorhythm .bio-person-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#bf-biorhythm .bio-person-field { display:block; font-size:16px; font-weight:700; min-width:0; }
+#bf-biorhythm .bio-person-field input { display:block; width:100%; min-width:0; min-height:44px; border:1px solid #b1a17c; border-radius:5px; padding:8px; font:18px/1.4 system-ui,sans-serif; background:#fff; color:#222; }
+#bf-biorhythm .bio-main-advice .bio-note { margin:8px 0 0; }
+#bf-biorhythm .bio-main-advice .bio-energy-plates { display:flex; flex-direction:column; align-items:center; gap:3px; margin:0 0 14px; }
+#bf-biorhythm .bio-main-advice .bio-energy-gold,#bf-biorhythm .bio-main-advice .bio-energy-silver { box-sizing:border-box; max-width:100%; width:fit-content; padding:7px 16px; border-radius:28px / 50%; border-block:3px double rgba(255,255,255,.85); color:#fff; font-size:clamp(16px,4.8vw,20px); font-weight:800; text-align:center; line-height:1.4; text-shadow:0 1px 2px #0005; }
+#bf-biorhythm .bio-main-advice .bio-energy-gold { background:linear-gradient(180deg,#b48a32,#82601a 60%,#a47d2d); }
+#bf-biorhythm .bio-main-advice .bio-energy-silver { background:linear-gradient(180deg,#939ca5,#626b75 60%,#858e97); }
+#bf-biorhythm .bio-main-advice .bio-energy-plus { font-size:24px; line-height:1.1; font-weight:800; color:#41634a; }
+#bf-biorhythm .bio-main-advice .bio-daily-art { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:12px 0 2px auto; width:min(100%,370px); }
+#bf-biorhythm .bio-main-advice .bio-daily-art img { display:block; min-width:0; height:auto; object-fit:contain; border:0; background:transparent; box-shadow:none; }
+#bf-biorhythm .bio-main-advice .bio-daily-flower { width:38%; max-width:135px; aspect-ratio:1; }
+#bf-biorhythm .bio-main-advice .bio-daily-message { width:calc(62% - 8px); max-width:227px; aspect-ratio:2; }
