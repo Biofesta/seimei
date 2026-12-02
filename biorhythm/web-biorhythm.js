@@ -361,6 +361,20 @@ function renderSettings(root,onSave){
  });
  }).catch(function(e){status.textContent='設定を読み込めませんでした：'+e.message;});
 }
+
+/* 四柱推命：独立モジュール。既存診断・通知・課金・カウンターは変更しない。 */
+var fortuneBase=new URL('../shared/',document.currentScript.src).href, fortuneLoader;
+function appendFortune(root,birth,date){
+ var details=el('details','bio-chart-details'),summary=el('summary','','四柱推命による人生の運勢を見る'),panel=el('div');summary.style.cssText='background:#843b5b;color:#fff;font-size:16px;font-weight:700;padding:12px 10px;min-height:44px;border-radius:8px;cursor:pointer;text-align:center;box-sizing:border-box;line-height:1.5';details.style.border='0';details.style.padding='0';details.append(summary,panel);root.append(details);
+ var stateKey='omifuda_fortune_open_v1',mounted=false;
+ try{details.open=localStorage.getItem(stateKey)==='1';}catch(e){}
+ function show(){summary.textContent=details.open?'四柱推命の運勢を閉じる':'四柱推命による人生の運勢を見る';if(!details.open||mounted)return;mounted=true;panel.textContent='四柱推命を読み込み中…';
+  if(!fortuneLoader)fortuneLoader=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=new URL('shichusuimei-fortune-view.js',fortuneBase).href;script.onload=resolve;script.onerror=function(){script.remove();reject(Error('四柱推命の表示を読み込めません。'));};document.head.append(script);}).catch(function(e){fortuneLoader=null;throw e;});
+  fortuneLoader.then(function(){if(panel.isConnected)window.OmifudaFortuneView.mount(panel,birth,date);}).catch(function(e){mounted=false;panel.textContent=e.message+' 一度閉じて再度お試しください。';});
+ }
+ details.addEventListener('toggle',function(){try{localStorage.setItem(stateKey,details.open?'1':'0');}catch(e){}show();});show();
+}
+
 function renderToday(root){root.replaceChildren(el('p','bio-status','読み込み中…'));read().then(function(s){if(!root.isConnected)return;root.replaceChildren();var date=today();var d=new Date();root.append(el('p','bio-date',d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})));
  if(!valid(s.birth)){root.append(el('p','','本人の姓名と生年月日を登録すると、今日のコンディションとアドバイスを確認できます。'),disclaimer());return;}
  var values=periods.map(function(p){return value(s.birth,date,p);}), directions=periods.map(function(p){return trend(s.birth,date,p);}), adviceTexts=dailyAdvice(values,directions);
@@ -386,7 +400,7 @@ function renderToday(root){root.replaceChildren(el('p','bio-status','読み込�
  renderMainAdvice(root,values,directions,date);
  // 31日間の曲線（今日を中心とする）を描画する。日付計算は暦日基準。
  var details=el('details','bio-chart-details');details.append(el('summary','','前後15日間のバイオリズムの確認'));var ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 190');svg.setAttribute('role','img');svg.setAttribute('aria-label','身体・感情・知力の31日間の曲線');function draw(tag,attrs){var a=document.createElementNS(ns,tag);Object.keys(attrs).forEach(function(k){a.setAttribute(k,attrs[k]);});svg.append(a);return a;}
- [20,85,150].forEach(function(y){draw('line',{x1:30,x2:310,y1:y,y2:y,stroke:'#aaa','stroke-width':y===85?1.2:.6});});draw('line',{x1:170,x2:170,y1:20,y2:150,stroke:'#777','stroke-dasharray':'3 3'});[-15,0,15].forEach(function(n){draw('text',{x:170+n*280/30,y:175,'text-anchor':'middle','font-size':11,fill:'#555'}).textContent=n===0?'今日':(n>0?'+':'')+n+'日';});[100,0,-100].forEach(function(n){draw('text',{x:25,y:85-n*.65+4,'text-anchor':'end','font-size':10,fill:'#555'}).textContent=n;});var elapsed=dayNumber(date)-dayNumber(s.birth);periods.forEach(function(p,i){var path=[];for(var j=0;j<=300;j++){var n=elapsed-15+j/10;path.push((j?'L':'M')+(30+280*j/300).toFixed(2)+' '+(85-65*Math.sin(2*Math.PI*n/p)).toFixed(2));}draw('path',{d:path.join(' '),fill:'none',stroke:colors[i],'stroke-width':2});});details.append(svg);root.append(details,disclaimer());
+ [20,85,150].forEach(function(y){draw('line',{x1:30,x2:310,y1:y,y2:y,stroke:'#aaa','stroke-width':y===85?1.2:.6});});draw('line',{x1:170,x2:170,y1:20,y2:150,stroke:'#777','stroke-dasharray':'3 3'});[-15,0,15].forEach(function(n){draw('text',{x:170+n*280/30,y:175,'text-anchor':'middle','font-size':11,fill:'#555'}).textContent=n===0?'今日':(n>0?'+':'')+n+'日';});[100,0,-100].forEach(function(n){draw('text',{x:25,y:85-n*.65+4,'text-anchor':'end','font-size':10,fill:'#555'}).textContent=n;});var elapsed=dayNumber(date)-dayNumber(s.birth);periods.forEach(function(p,i){var path=[];for(var j=0;j<=300;j++){var n=elapsed-15+j/10;path.push((j?'L':'M')+(30+280*j/300).toFixed(2)+' '+(85-65*Math.sin(2*Math.PI*n/p)).toFixed(2));}draw('path',{d:path.join(' '),fill:'none',stroke:colors[i],'stroke-width':2});});details.append(svg);root.append(details,disclaimer());appendFortune(root,s.birth,date);
  if(navigator.onLine!==false)fetch('https://countapi.mileshilliard.com/api/v1/hit/biofesta-omifuda-biorhythm-app-diagnosis',{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(function(){});
  }).catch(function(e){root.replaceChildren(el('p','','読み込みエラー：'+e.message));});}
  window.OmifudaBiorhythm={renderSettings:renderSettings,renderToday:renderToday,value:value,state:state};
