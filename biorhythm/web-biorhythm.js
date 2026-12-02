@@ -343,20 +343,32 @@ function birthWheels(initial){
  group.append(y.node,m.node,d.node);
  return {node:group,init:function(){y.init();m.init();d.init();adjust();},get value(){adjust();var a=y.get(),b=m.get(),c=d.get();return !a&&!b&&!c?'':a+'-'+b+'-'+c;}};
 }
+/* 四柱推命の本人情報は既存の本人情報設定からのみ保存する。旧登録キーも引き継ぐ。 */
+var fortuneProfileKey='omifuda_fortune_profile_v1';
+function fortuneProfileFields(birth){
+ var p={};try{var stored=JSON.parse(localStorage.getItem(fortuneProfileKey)||'null');if(stored&&stored.birth===birth)p=stored;}catch(e){}
+ var sexBlock=el('div','bio-picker-block'),timeBlock=el('div','bio-picker-block');
+ var sexLabel=el('label','bio-person-field','性別（四柱推命）'),sex=el('select');sex.id='bio-fortune-sex';
+ [['','未選択'],['male','男性'],['female','女性']].forEach(function(a){var option=el('option','',a[1]);option.value=a[0];sex.append(option);});
+ sex.value=['male','female'].includes(p.sex)?p.sex:'';sex.style.cssText='display:block;width:100%;min-height:44px;padding:8px;font-size:16px;border:1px solid #bca6ae;border-radius:8px;background:#fff;color:#342c31;box-sizing:border-box;';sexLabel.append(sex);sexBlock.append(sexLabel);
+ var timeLabel=el('label','bio-person-field','出生時刻（任意）'),time=el('input');time.type='time';time.id='bio-fortune-birth-time';time.step='60';time.value=p.birthTime||'';time.style.cssText=sex.style.cssText;timeLabel.append(time);timeBlock.append(timeLabel,el('p','bio-note','四柱推命に使用します。出生時刻が分からない場合は空欄のままでご利用いただけます。'),btn('出生時刻を空欄にする',function(){time.value='';}));
+ return {sexNode:sexBlock,timeNode:timeBlock,get:function(){return {sex:sex.value,birthTime:time.value};}};
+}
+function saveFortuneProfile(birth,p){if(!birth){localStorage.removeItem(fortuneProfileKey);return;}localStorage.setItem(fortuneProfileKey,JSON.stringify({birth:birth,sex:p.sex,birthTime:p.birthTime}));}
 function renderSettings(root,onSave){
  root.replaceChildren();var status=el('p','bio-status','設定を読み込み中…');root.append(status);
- read().then(function(s){if(!root.isConnected)return;root.replaceChildren();var form=el('form','bio-form');form.id='bio-settings-form';var personSettings=renderPersonSettings(root,form.id);
+ read().then(function(s){if(!root.isConnected)return;root.replaceChildren();var form=el('form','bio-form');form.id='bio-settings-form';var personSettings=renderPersonSettings(root,form.id),fortuneFields=fortuneProfileFields(s.birth);
  var bl=el('div','bio-picker-block');bl.append(el('strong','','本人の生年月日'),el('p','bio-wheel-help','上下にスライドして、中央の数字を選択してください。PCではマウスホイールや矢印キーも使えます。'));var birth=birthWheels(s.birth);bl.append(birth.node);
- var personalBtn=el('button','bio-button','姓名・生年月日を保存');personalBtn.type='submit';status.textContent='';status.setAttribute('role','status');
- form.append(bl,personalBtn,status,disclaimer());root.append(form);birth.init();
+ var personalBtn=el('button','bio-button','本人情報を保存');personalBtn.type='submit';status.textContent='';status.setAttribute('role','status');
+ form.append(fortuneFields.sexNode,bl,fortuneFields.timeNode,personalBtn,status,disclaimer());root.append(form);birth.init();
  form.addEventListener('submit',async function(e){
   e.preventDefault();if(personalBtn.disabled)return;status.textContent='';
-  var person=personSettings.getPerson(),birthValue=birth.value;
+  var person=personSettings.getPerson(),birthValue=birth.value,fortuneProfile=fortuneFields.get();
   if(!person.sei||!person.mei){status.textContent='姓と名を入力してください。';return;}
   if(!valid(birthValue)){status.textContent='正しい生年月日を登録してください。';return;}
   personalBtn.disabled=true;
-  try{var dict=await strokeData();mainNumber(person,dict);await save({sei:person.sei,mei:person.mei,birth:birthValue});status.textContent='姓名・生年月日を保存しました。';if(onSave)onSave();}
-  catch(err){status.textContent='姓名・生年月日を保存できませんでした：'+err.message;}
+  try{var dict=await strokeData();mainNumber(person,dict);await save({sei:person.sei,mei:person.mei,birth:birthValue});saveFortuneProfile(birthValue,fortuneProfile);status.textContent='本人情報を保存しました。';if(onSave)onSave();}
+  catch(err){status.textContent='本人情報を保存できませんでした：'+err.message;}
   finally{personalBtn.disabled=false;}
  });
  }).catch(function(e){status.textContent='設定を読み込めませんでした：'+e.message;});
@@ -369,7 +381,7 @@ function appendFortune(root,birth,date){
  var stateKey='omifuda_fortune_open_v1',mounted=false;
  try{details.open=localStorage.getItem(stateKey)==='1';}catch(e){}
  function show(){summary.textContent=details.open?'四柱推命の運勢を閉じる':'四柱推命による人生の運勢を見る';if(!details.open||mounted)return;mounted=true;panel.textContent='四柱推命を読み込み中…';
-  if(!fortuneLoader)fortuneLoader=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=new URL('shichusuimei-fortune-view.js',fortuneBase).href;script.onload=resolve;script.onerror=function(){script.remove();reject(Error('四柱推命の表示を読み込めません。'));};document.head.append(script);}).catch(function(e){fortuneLoader=null;throw e;});
+  if(!fortuneLoader)fortuneLoader=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=new URL('shichusuimei-fortune-view.js?v=20261202settings2',fortuneBase).href;script.onload=resolve;script.onerror=function(){script.remove();reject(Error('四柱推命の表示を読み込めません。'));};document.head.append(script);}).catch(function(e){fortuneLoader=null;throw e;});
   fortuneLoader.then(function(){if(panel.isConnected)window.OmifudaFortuneView.mount(panel,birth,date);}).catch(function(e){mounted=false;panel.textContent=e.message+' 一度閉じて再度お試しください。';});
  }
  details.addEventListener('toggle',function(){try{localStorage.setItem(stateKey,details.open?'1':'0');}catch(e){}show();});show();
