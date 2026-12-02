@@ -1,0 +1,121 @@
+{
+  "version": "0.1.0-preview",
+  "method": "扶抑法を参考にした一般命式の暫定評価。格局・調候・合化の確定は未実装。",
+  "stemWeight": 1,
+  "branchWeight": 1,
+  "monthBranchWeight": 2,
+  "hiddenWeights": {
+    "1": [
+      1
+    ],
+    "2": [
+      0.7,
+      0.3
+    ],
+    "3": [
+      0.6,
+      0.3,
+      0.1
+    ]
+  },
+  "seasonMultipliers": [
+    1.5,
+    1.25,
+    1,
+    0.75,
+    0.5
+  ],
+  "supportThresholds": [
+    0.35,
+    0.45,
+    0.55,
+    0.65
+  ],
+  "roles": [
+    "同気",
+    "泄気",
+    "財",
+    "官殺",
+    "印"
+  ],
+  "roleScores": [
+    [
+      2,
+      -2,
+      -1,
+      -2,
+      2
+    ],
+    [
+      1.5,
+      -1,
+      -0.5,
+      -1,
+      1.5
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      -1,
+      1.5,
+      1,
+      1,
+      -1.5
+    ],
+    [
+      -2,
+      2,
+      1,
+      2,
+      -2
+    ]
+  ],
+  "transitStemWeight": 0.5,
+  "transitBranchWeight": 0.5,
+  "gradeThresholds": [
+    -1.25,
+    -0.35,
+    0.35,
+    1.25
+  ],
+  "base": [
+    0,
+    20,
+    40,
+    60,
+    80
+  ],
+  "yearCorrection": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+  ],
+  "monthCorrection": [
+    -10,
+    -5,
+    0,
+    5,
+    10
+  ],
+  "dayCorrection": [
+    -5,
+    -2.5,
+    0,
+    2.5,
+    5
+  ],
+  "yunSect": 1,
+  "dayBoundary": 2,
+  "balancedPolicy": {
+    "center": 0.5,
+    "halfWidth": 0.05,
+    "note": "中間域は50%との差に応じて弱い扶抑補正。差がなければ中立。"
+  }
+}
