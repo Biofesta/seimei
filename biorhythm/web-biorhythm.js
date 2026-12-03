@@ -267,11 +267,43 @@ function mainNumber(person,dict){
  if(missing.length)throw Error('画数辞書に未登録の文字があります：'+Array.from(new Set(missing)).join('、'));
  return counts[0][counts[0].length-1]+counts[1][0];
 }
-function selectMainAdvice(data,number,phases){
- var group=data.coefficients[String(number%10)], pattern=phases.map(function(i){return i<4?'H':'L';}).join('');
- if(!group||!group.base[pattern])throw Error('アドバイスデータが見つかりません。');
- var specials=[['BOTTOM',[6]],['TRANSITION',[0,4]],['PEAK',[2]]].filter(function(item){return phases.some(function(i){return item[1].indexOf(i)!==-1;});}).map(function(item){return {type:item[0],text:group.supplements[item[0]]};});
- return {base:group.base[pattern],supplements:specials};
+/* 4つの節目に入った当日だけ各リズムの文章を選ぶ。通常日は主格の8文を順送りする。 */
+var mainAdviceOrder=['HHH','HHL','HLH','HLL','LHH','LHL','LLH','LLL'];
+var adviceCycleLength=23*28*33, adviceCycle;
+function phaseOnElapsed(n,p){
+ var offset=((n%p)+p)%p;
+ var v=Math.round(100*Math.sin(2*Math.PI*offset/p));
+ var dir=Math.cos(2*Math.PI*(offset+0.5)/p)>0?'↑':'↓';
+ return phaseIndex(v,dir);
+}
+function specialOnElapsed(n){
+ var phases=periods.map(function(p){return phaseOnElapsed(n,p);});
+ var previous=periods.map(function(p){return phaseOnElapsed(n-1,p);});
+ // BOTTOM → 転換期 → PEAK。転換期同士は身体・感情・知力の順。
+ var priority=[[6],[0,4],[2]];
+ for(var j=0;j<priority.length;j++)for(var i=0;i<periods.length;i++){
+  if(priority[j].indexOf(phases[i])!==-1&&phases[i]!==previous[i])return {rhythm:i,phase:phases[i]};
+ }
+ return null;
+}
+function getAdviceCycle(){
+ if(adviceCycle)return adviceCycle;
+ var events=new Array(adviceCycleLength), normalBefore=new Uint32Array(adviceCycleLength+1);
+ for(var n=0;n<adviceCycleLength;n++){
+  events[n]=specialOnElapsed(n);
+  normalBefore[n+1]=normalBefore[n]+(events[n]?0:1);
+ }
+ adviceCycle={events:events,normalBefore:normalBefore};return adviceCycle;
+}
+function selectMainAdvice(data,number,birth,date){
+ var group=data.coefficients[String(number%10)];
+ if(!group||!group.base||!mainAdviceOrder.every(function(k){return typeof group.base[k]==='string'&&group.base[k].trim();}))throw Error('アドバイスデータが見つかりません。');
+ var n=dayNumber(date)-dayNumber(birth);
+ if(!Number.isInteger(n)||n<0)throw Error('生年月日または日付が正しくありません。');
+ var cycle=getAdviceCycle(), day=n%adviceCycleLength, event=cycle.events[day];
+ if(event)return {base:adviceByRhythm[event.rhythm][event.phase]};
+ var normalIndex=Math.floor(n/adviceCycleLength)*cycle.normalBefore[adviceCycleLength]+cycle.normalBefore[day];
+ return {base:group.base[mainAdviceOrder[normalIndex%mainAdviceOrder.length]]};
 }
 function renderPersonSettings(root,formId){
  var section=el('div','bio-person-registration'), heading=el('strong','','本人の姓名を登録・変更する'), fieldsWrap=el('div','bio-person-form'), fields=el('div','bio-person-fields');
@@ -286,13 +318,17 @@ var dailyFlowerNames=[["紅梅", "水仙", "福寿草", "南天", "椿"], ["蝋�
 var dailyMessageNames=["今日も１日、頑張ってください！", "素敵な１日になりますように", "今日も笑顔で過ごしましょう", "あなたらしい１日を！", "今日も元気に、いってらっしゃい！", "焦らず、あなたのペースで", "今日も前向きな気持ちで！", "小さな幸せを見つけましょう", "心穏やかな１日を", "今日もあなたを応援しています！", "一歩ずつ、進んでいきましょう", "今日もあなたに良い出会いを", "無理をせず、心地よい１日を", "新しい１日を大切に", "今日も笑顔が広がりますように"];
 var dailyMessageOrder=[0,10,4,8,2,12,6,14,1,9,5,13,3,11,7];
 function dailyArtSelection(date){
- var parts=date.split('-').map(Number), year=parts[0], month=parts[1], day=parts[2];
- // 月単位で決まる疑似乱数順。毎月5点を使い、前日・同月内の組合せ重複を防ぐ。
- var seed=(year*100+month)>>>0, flowerOrder=[0,1,2,3,4];
- for(var i=4;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;var j=seed%(i+1), tmp=flowerOrder[i];flowerOrder[i]=flowerOrder[j];flowerOrder[j]=tmp;}
- var flower=flowerOrder[((day-1)+Math.floor((day-1)/15))%5];
- var dayIdx=dayNumber(date), message=dailyMessageOrder[((dayIdx%15)+15)%15];
- return {month:month,flower:flower,message:message};
+ var parts=date.split('-').map(Number), year=parts[0], month=parts[1];
+ // 春3〜5月、夏6〜8月、秋9〜11月、冬12〜2月。各季節15点を日替わりで選ぶ。
+ var startMonth=month<=2||month===12?12:Math.floor(month/3)*3, startYear=month<=2?year-1:year;
+ var startDate=startYear+'-'+String(startMonth).padStart(2,'0')+'-01';
+ var dayIdx=dayNumber(date), elapsed=dayIdx-dayNumber(startDate);
+ var seed=(startYear*100+startMonth)>>>0, flowerOrder=Array.from({length:15},function(_,i){return i;});
+ for(var i=flowerOrder.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;var j=seed%(i+1),tmp=flowerOrder[i];flowerOrder[i]=flowerOrder[j];flowerOrder[j]=tmp;}
+ var pick=flowerOrder[elapsed%flowerOrder.length], flowerMonth=(startMonth-1+Math.floor(pick/5))%12+1;
+ // 応援メッセージは既存15点を年間共通で使用する。
+ var message=dailyMessageOrder[((dayIdx%15)+15)%15];
+ return {month:flowerMonth,flower:pick%5,message:message};
 }
 function renderDailyArt(date){
  var selected=dailyArtSelection(date), row=el('div','bio-daily-art'), pad=function(n){return String(n).padStart(2,'0');};
@@ -304,20 +340,18 @@ function renderDailyArt(date){
  message.src=new URL('biorhythm-art/message-'+pad(selected.message+1)+'.webp',assetBase).href;
  row.append(flower,message);return row;
 }
-function renderMainAdvice(root,values,directions,date){
+function renderMainAdvice(root,birth,date){
  var area=el('section','bio-main-advice'), plates=el('div','bio-energy-plates');
  plates.append(el('div','bio-energy-gold','姓名の誘導エネルギー'),el('div','bio-energy-plus','＋'),el('div','bio-energy-silver','バイオリズム'));
  area.append(plates,el('h3','bio-main-heading','今日のアドバイス'),el('p','bio-main-subtitle','あなたに意識していただきたいポイントです。'));
  var result=el('div','bio-main-result','アドバイスを読み込み中…');
  area.append(result,renderDailyArt(date),el('p','bio-note','日常生活の参考としてご利用ください。'));root.append(area);
- var phases=values.map(function(v,i){return phaseIndex(v,directions[i]);});
  var person=readPerson();
  if(!person){result.replaceChildren(el('p','','本人の姓名を登録すると、主格に基づくアドバイスを表示します。'));return;}
  Promise.all([adviceData(),strokeData()]).then(function(data){
   if(!area.isConnected)return;
-  var main=mainNumber(person,data[1]), advice=selectMainAdvice(data[0],main,phases);
+  var main=mainNumber(person,data[1]), advice=selectMainAdvice(data[0],main,birth,date);
   result.replaceChildren(el('p','bio-main-person',person.sei+' '+person.mei+' 様'),el('p','bio-main-base',advice.base));
-  if(advice.supplements.length){var extra=el('div','bio-main-extra');extra.append(el('h4','','今日の留意点'));advice.supplements.forEach(function(item){extra.append(el('p','bio-main-supplement',item.text));});result.append(extra);}
  }).catch(function(e){if(area.isConnected)result.replaceChildren(el('p','','アドバイスを表示できませんでした：'+(e&&e.message?e.message:'読み込みエラー')));});
 }
 
@@ -387,11 +421,10 @@ function appendFortune(root,birth,date){
  details.addEventListener('toggle',function(){try{localStorage.setItem(stateKey,details.open?'1':'0');}catch(e){}show();});show();
 }
 
-function renderToday(root){root.replaceChildren(el('p','bio-status','読み込み中…'));read().then(function(s){if(!root.isConnected)return;root.replaceChildren();var date=today();var d=new Date();root.append(el('p','bio-date',d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})));
+function renderToday(root,refreshOnly){root.replaceChildren(el('p','bio-status','読み込み中…'));read().then(function(s){if(!root.isConnected)return;root.replaceChildren();var date=today();var d=new Date();root.append(el('p','bio-date',d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})));
  if(!valid(s.birth)){root.append(el('p','','本人の姓名と生年月日を登録すると、今日のコンディションとアドバイスを確認できます。'),disclaimer());return;}
- var values=periods.map(function(p){return value(s.birth,date,p);}), directions=periods.map(function(p){return trend(s.birth,date,p);}), adviceTexts=dailyAdvice(values,directions);
- var box=el('div','bio-results'), adviceBox=el('section','bio-advice-box');
- adviceBox.append(el('h3','bio-advice-heading','今日のコンディション'));
+ var values=periods.map(function(p){return value(s.birth,date,p);}), directions=periods.map(function(p){return trend(s.birth,date,p);});
+ var box=el('div','bio-results');
  periods.forEach(function(p,i){
   var v=values[i], direction=directions[i], row=el('div','bio-result'), label=state(v,direction);
   row.style.setProperty('--bio-color',colors[i]);
@@ -407,24 +440,24 @@ function renderToday(root){root.replaceChildren(el('p','bio-status','読み込�
   var arrow=direction==='↑'?'M59 103.5 L59 86.5 M53 92.5 L59 86.5 L65 92.5':'M59 86.5 L59 103.5 M53 97.5 L59 103.5 L65 97.5';
   ['#fff','#333'].forEach(function(c,j){mark('path',{d:arrow,stroke:c,'stroke-width':j===0?4.5:2.5,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});});
   body.append(graph,reading);row.append(head,body,el('div','bio-result-state',label));box.append(row);
-  var item=el('div','bio-advice-item'), title=el('strong','bio-advice-label','【'+labels[i]+'】'+label);title.style.color=colors[i];item.append(title,el('p','bio-advice',adviceTexts[i]));adviceBox.append(item);
- });root.append(box,adviceBox);
- renderMainAdvice(root,values,directions,date);
+ });root.append(box);
+ renderMainAdvice(root,s.birth,date);
  // 31日間の曲線（今日を中心とする）を描画する。日付計算は暦日基準。
  var details=el('details','bio-chart-details');details.append(el('summary','','前後15日間のバイオリズムの確認'));var ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 190');svg.setAttribute('role','img');svg.setAttribute('aria-label','身体・感情・知力の31日間の曲線');function draw(tag,attrs){var a=document.createElementNS(ns,tag);Object.keys(attrs).forEach(function(k){a.setAttribute(k,attrs[k]);});svg.append(a);return a;}
  [20,85,150].forEach(function(y){draw('line',{x1:30,x2:310,y1:y,y2:y,stroke:'#aaa','stroke-width':y===85?1.2:.6});});draw('line',{x1:170,x2:170,y1:20,y2:150,stroke:'#777','stroke-dasharray':'3 3'});[-15,0,15].forEach(function(n){draw('text',{x:170+n*280/30,y:175,'text-anchor':'middle','font-size':11,fill:'#555'}).textContent=n===0?'今日':(n>0?'+':'')+n+'日';});[100,0,-100].forEach(function(n){draw('text',{x:25,y:85-n*.65+4,'text-anchor':'end','font-size':10,fill:'#555'}).textContent=n;});var elapsed=dayNumber(date)-dayNumber(s.birth);periods.forEach(function(p,i){var path=[];for(var j=0;j<=300;j++){var n=elapsed-15+j/10;path.push((j?'L':'M')+(30+280*j/300).toFixed(2)+' '+(85-65*Math.sin(2*Math.PI*n/p)).toFixed(2));}draw('path',{d:path.join(' '),fill:'none',stroke:colors[i],'stroke-width':2});});details.append(svg);root.append(details,disclaimer());appendFortune(root,s.birth,date);
- if(navigator.onLine!==false)fetch('https://countapi.mileshilliard.com/api/v1/hit/biofesta-omifuda-biorhythm-app-diagnosis',{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(function(){});
+ if(!refreshOnly&&navigator.onLine!==false)fetch('https://countapi.mileshilliard.com/api/v1/hit/biofesta-omifuda-biorhythm-app-diagnosis',{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(function(){});
  }).catch(function(e){root.replaceChildren(el('p','','読み込みエラー：'+e.message));});}
  window.OmifudaBiorhythm={renderSettings:renderSettings,renderToday:renderToday,value:value,state:state};
 function mount(){
  var page=document.getElementById('bf-biorhythm');if(!page)return;
  var settings=document.getElementById('bf-bio-settings'),results=document.getElementById('bf-bio-results'),toggle=document.getElementById('bf-bio-toggle');
- var displayedDate='';
- function showToday(){settings.hidden=true;toggle.setAttribute('aria-expanded','false');results.hidden=false;displayedDate=today();renderToday(results);}
- function showSettings(){settings.hidden=false;results.hidden=true;toggle.setAttribute('aria-expanded','true');renderSettings(settings,showToday);}
+ var displayedDate='', refreshTimer;
+ function scheduleRefresh(){clearTimeout(refreshTimer);var next=new Date();next.setHours(24,0,0,100);refreshTimer=setTimeout(function(){if(!results.hidden)showToday(true);},Math.max(100,next.getTime()-Date.now()));}
+ function showToday(refreshOnly){settings.hidden=true;toggle.setAttribute('aria-expanded','false');results.hidden=false;displayedDate=today();renderToday(results,refreshOnly===true);scheduleRefresh();}
+ function showSettings(){clearTimeout(refreshTimer);settings.hidden=false;results.hidden=true;toggle.setAttribute('aria-expanded','true');renderSettings(settings,showToday);}
  toggle.addEventListener('click',function(){if(settings.hidden){showSettings();}else{read().then(function(p){if(p.sei&&p.mei&&valid(p.birth))showToday();});}});
  read().then(function(p){if(p.sei&&p.mei&&valid(p.birth))showToday();else showSettings();});
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!results.hidden&&displayedDate!==today())showToday();});
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!results.hidden&&displayedDate!==today())showToday(true);});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
