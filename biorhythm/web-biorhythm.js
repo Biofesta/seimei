@@ -415,7 +415,7 @@ function appendFortune(root,birth,date){
  var stateKey='omifuda_fortune_open_v1',mounted=false;
  try{details.open=localStorage.getItem(stateKey)==='1';}catch(e){}
  function show(){summary.textContent=details.open?'四柱推命の運勢を閉じる':'四柱推命による人生の運勢を見る';if(!details.open||mounted)return;mounted=true;panel.textContent='四柱推命を読み込み中…';
-  if(!fortuneLoader)fortuneLoader=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=new URL('shichusuimei-fortune-view.js?v=20261204age1',fortuneBase).href;script.onload=resolve;script.onerror=function(){script.remove();reject(Error('四柱推命の表示を読み込めません。'));};document.head.append(script);}).catch(function(e){fortuneLoader=null;throw e;});
+  if(!fortuneLoader)fortuneLoader=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=new URL('shichusuimei-fortune-view.js?v=20261204appsync3',fortuneBase).href;script.onload=resolve;script.onerror=function(){script.remove();reject(Error('四柱推命の表示を読み込めません。'));};document.head.append(script);}).catch(function(e){fortuneLoader=null;throw e;});
   fortuneLoader.then(function(){if(panel.isConnected)window.OmifudaFortuneView.mount(panel,birth,date);}).catch(function(e){mounted=false;panel.textContent=e.message+' 一度閉じて再度お試しください。';});
  }
  details.addEventListener('toggle',function(){try{localStorage.setItem(stateKey,details.open?'1':'0');}catch(e){}show();});show();
