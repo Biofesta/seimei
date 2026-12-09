@@ -21,6 +21,11 @@
  }
  function evaluate(gz,s,r){if(!gz||gz.length!==2)throw Error('運勢の干支を取得できません。');let values=r.roleScores[s.grade];if(s.grade===2){const delta=s.support-r.balancedPolicy.center,factor=Math.min(1,Math.abs(delta)/r.balancedPolicy.halfWidth);values=r.roleScores[delta<0?1:3].map(v=>v*factor);}const fn=e=>values[rel(s.element,e)];const score=fn(stems[gz[0]])*r.transitStemWeight+hiddenScore(hidden[gz[1]],fn,r)*r.transitBranchWeight;const grade=band(score,r.gradeThresholds);return {ganZhi:gz,score,grade,label:labels[grade]};}
  function tenGod(dm,gan){const re=rel(stems[dm],stems[gan]),same='甲丙戊庚壬'.includes(dm)==='甲丙戊庚壬'.includes(gan);return [['比肩','劫財'],['食神','傷官'],['偏財','正財'],['偏官','正官'],['偏印','印綬']][re][same?0:1];}
+ function bigScoreToDisplay(score,rules){
+  const values=(rules&&Array.isArray(rules.roleScores)?rules.roleScores.flat():[]).map(v=>Math.abs(Number(v)||0));
+  const maxRole=Math.max(2,...values);
+  return Math.min(90,Math.max(-10,40+(Number(score)||0)/maxRole*50));
+ }
  async function calculate(input,r){
   if(!['male','female'].includes(input.sex))throw Error('性別を選択してください。');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(input.birth)||!/^\d{4}-\d{2}-\d{2}$/.test(input.date)||input.date<input.birth)throw Error('生年月日・診断日を確認してください。');
@@ -30,8 +35,8 @@
   const periods=yun.getDaYun(count).slice(1).map((p,i)=>Object.assign(evaluate(p.getGanZhi(),s,r),{start:solarDate(start.nextYear(i*10)),end:solarDate(start.nextYear((i+1)*10)),startMs:instant(start.nextYear(i*10)),endMs:instant(start.nextYear((i+1)*10))}));
   const now=instant(current),big=periods.find(p=>now>=p.startMs&&now<p.endMs)||null;
   const l=current.getLunar(),year=evaluate(l.getYearInGanZhiExact(),s,r),month=evaluate(l.getMonthInGanZhiExact(),s,r),day=evaluate(l.getDayInGanZhiExact2(),s,r);
-  const base=big?r.base[big.grade]:r.base[2],corrections=[r.yearCorrection[year.grade],r.monthCorrection[month.grade],r.dayCorrection[day.grade]];
+  const base=big?bigScoreToDisplay(big.score,r):r.base[2],corrections=[r.yearCorrection[year.grade],r.monthCorrection[month.grade],r.dayCorrection[day.grade]];
   return {version:r.version,natal:n,strength:s,start:solarDate(start),forward:yun.isForward(),periods,big,year,month,day,base,corrections,total:base+corrections.reduce((a,b)=>a+b,0),tenGod:tenGod(n.dayMaster.gan,day.ganZhi[0]),date:input.date,birth:input.birth,endYear,timeUnknown:!time,method:r.method};
  }
- g.OmifudaFortune=Object.freeze({calculate,labels,strength,evaluate});
+ g.OmifudaFortune=Object.freeze({calculate,labels,strength,evaluate,bigScoreToDisplay});
 })(window);

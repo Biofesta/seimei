@@ -5,17 +5,11 @@
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  function script(file){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(file,base).href;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('四柱推命のファイルを読み込めません。'));};document.head.append(s);});}
  async function json(file){const response=await fetch(new URL(file,base).href,{cache:'no-store'});if(!response.ok)throw Error('四柱推命のデータを読み込めません。');return response.json();}
- function load(){if(!deps)deps=(async()=>{if(!g.Solar)await script('lunar.js');if(!g.Shichusuimei)await script('shichusuimei.js');if(!g.OmifudaFortune)await script('shichusuimei-fortune.js');return json('shichusuimei-fortune-rules.json');})().catch(e=>{deps=null;throw e;});return deps;}
+ function load(){if(!deps)deps=(async()=>{if(!g.Solar)await script('lunar.js');if(!g.Shichusuimei)await script('shichusuimei.js');if(!g.OmifudaFortune)await script('shichusuimei-fortune.js?v=20261210webdaily1');return json('shichusuimei-fortune-rules.json');})().catch(e=>{deps=null;throw e;});return deps;}
  function read(birth){try{const p=JSON.parse(localStorage.getItem(key)||'null');return p&&p.birth===birth?p:{sex:'',birthTime:''};}catch{return {sex:'',birthTime:''};}}
  function style(){if(document.getElementById('omifuda-fortune-style'))return;const s=el('style');s.id='omifuda-fortune-style';s.textContent=`.omf-fortune{margin:16px 0;color:#342c31;box-sizing:border-box}.omf-fortune *{box-sizing:border-box}.omf-fortune .omf-title,.omf-fortune .omf-subtitle{display:block;text-align:center;font-weight:700;line-height:1.45;margin:0;color:#843b5b}.omf-fortune .omf-title{font-size:24px}.omf-fortune .omf-subtitle{font-size:19px;margin-bottom:12px}.omf-fortune .omf-result{background:#fff;padding:12px;border:2px solid #843b5b;border-radius:12px}.omf-fortune .omf-small{font-size:12px;line-height:1.65;color:#62565b;margin:8px 0;overflow-wrap:anywhere}.omf-fortune svg{display:block;position:static;width:100%;height:auto;max-width:950px;margin:auto;overflow:visible}.omf-fortune .omf-bars{display:grid;gap:9px;margin:12px 0 18px}.omf-fortune .omf-row{display:grid;grid-template-columns:2.7em minmax(0,1fr) 5.4em;align-items:center;gap:8px;font-size:15px}.omf-fortune .omf-label{font-weight:700}.omf-fortune .omf-grade{text-align:right;font-size:13px;white-space:nowrap}.omf-fortune .omf-track{height:14px;border-radius:9px;background:#eee;overflow:hidden}.omf-fortune .omf-fill{height:100%;border-radius:9px}.omf-fortune .omf-advice{border:3px solid #843b5b;border-radius:10px;padding:12px;font-size:18px;line-height:1.8}.omf-fortune .omf-advice h4{font-size:19px;text-align:center;color:#843b5b;margin:0 0 8px}.omf-fortune .omf-advice p{margin:0}.omf-fortune .omf-legend{text-align:left;font-size:12px;color:#554950;white-space:pre-line;line-height:1.7;width:fit-content;max-width:100%;margin:26px auto 8px}.omf-fortune .omf-warning{font-size:13px;line-height:1.6;color:#77502b}.omf-fortune .omf-chart-wrap{position:relative;max-width:950px;margin:0 auto}.omf-fortune .omf-range{position:absolute;left:calc(3.5% - 14px);width:calc(95% + 28px);top:94.117647%;height:44px;transform:translateY(-50%);margin:0;padding:0;border:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}.omf-fortune .omf-range::-webkit-slider-runnable-track{height:3px;background:transparent}.omf-fortune .omf-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:28px;height:28px;border:0;background:transparent;margin-top:-12.5px}.omf-fortune .omf-range::-moz-range-track{height:3px;background:transparent}.omf-fortune .omf-range::-moz-range-thumb{width:28px;height:28px;border:0;background:transparent}.omf-fortune .omf-range:focus-visible{outline:2px solid #356fa8;outline-offset:2px}.omf-fortune .omf-date-details{margin:8px 0 12px;padding:9px;border:1px solid #c4b0c9;border-radius:8px}.omf-fortune .omf-date-details summary{cursor:pointer;font-size:15px;font-weight:700;color:#704783;text-align:center;padding:5px}.omf-fortune .omf-date-form{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px 0 0}.omf-fortune .omf-date-fields{display:flex;align-items:center;justify-content:center;max-width:100%;flex:0 1 auto}.omf-fortune .omf-date-form input{width:9em;max-width:100%;min-width:0;text-align:center;min-height:44px;font:inherit;font-size:16px;padding:6px;border:1px solid #c4b0c9;border-radius:6px;color:#342c31;background:#fff}.omf-fortune .omf-date-form button{min-height:44px;padding:8px 14px;font-size:16px;font-weight:700;border:0;border-radius:6px;color:#fff;background:#704783;cursor:pointer}.omf-fortune [hidden]{display:none!important}@media(max-width:420px){.omf-fortune .omf-result{padding:8px}.omf-fortune .omf-row{gap:5px}.omf-fortune .omf-subtitle{font-size:17px}.omf-fortune .omf-grade{font-size:12px}}`;document.head.append(s);}
  const utc=s=>Date.parse(s+'T12:00:00Z');
  function clamp(v,min,max){return Math.min(max,Math.max(min,v));}
- function bigScoreToDisplay(score,rules){
-  const values=(rules&&Array.isArray(rules.roleScores)?rules.roleScores.flat():[]).map(v=>Math.abs(Number(v)||0));
-  const maxRole=Math.max(2,...values);
-  return clamp(40+(Number(score)||0)/maxRole*50,-10,90);
- }
- function periodAt(data){const ms=utc(data.date);const periods=Array.isArray(data.periods)?data.periods:[];return periods.find(p=>ms>=p.startMs&&ms<p.endMs)||periods.find(p=>ms<p.endMs)||periods[periods.length-1]||null;}
  function roleShift(obj,rules,span){
   if(obj&&typeof obj.score==='number'){
    const values=(rules&&Array.isArray(rules.roleScores)?rules.roleScores.flat():[]).map(v=>Math.abs(Number(v)||0));
@@ -25,7 +19,7 @@
   const table=[-span,-span/2,0,span/2,span];
   return obj&&typeof obj.grade==='number'?table[clamp(obj.grade,0,4)]:0;
  }
- function yearOnlyTotal(data,rules){const period=periodAt(data);const baseDisplay=period?bigScoreToDisplay(period.score,rules):40;return clamp(baseDisplay+roleShift(data.year,rules,14),-10,90);}
+ function yearOnlyTotal(data,rules){return clamp(data.base+roleShift(data.year,rules,14),-10,90);}
  function createChart(r,rules,birth){
   const ns='http://www.w3.org/2000/svg',wrap=el('div','omf-chart-wrap'),svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 400 340');svg.setAttribute('role','img');svg.setAttribute('aria-label','大運の階段グラフと今日の運勢、および選択した年の運勢の参考位置');
@@ -43,7 +37,7 @@
   const yearTick=(endYear-startYear>110?20:10);for(let year=startYear;year<=endYear;year+=yearTick){const xx=x(Date.UTC(year,0,1));draw('line',{x1:xx,x2:xx,y1:top,y2:bottom,stroke:'#aaa','stroke-width':0.6,opacity:.45});draw('text',{x:xx,y:285,'text-anchor':'middle','font-size':10,fill:'#493d42'},String(year));}
   draw('text',{x:(left+right)/2,y:300,'text-anchor':'middle','font-size':10,fill:'#493d42'},'西暦年');
   const sx=x(r.periods[0].startMs);draw('rect',{x:left,y:top,width:Math.max(0,Math.min(right,sx)-left),height:bottom-top,fill:'#aaa',opacity:.16});
-  let d='',last=null;for(const p of r.periods){if(p.startMs>=hi)break;const a=x(Math.max(lo,p.startMs)),b=x(Math.min(hi,p.endMs)),yy=y(bigScoreToDisplay(p.score,rules));d+=(last===null?`M${a} ${yy}`:`V${yy}`)+` H${b}`;last=yy;}draw('path',{d,stroke:'#96702b','stroke-width':2.8,fill:'none','stroke-linejoin':'round'});
+  let d='',last=null;for(const p of r.periods){if(p.startMs>=hi)break;const a=x(Math.max(lo,p.startMs)),b=x(Math.min(hi,p.endMs)),yy=y(g.OmifudaFortune.bigScoreToDisplay(p.score,rules));d+=(last===null?`M${a} ${yy}`:`V${yy}`)+` H${b}`;last=yy;}draw('path',{d,stroke:'#96702b','stroke-width':2.8,fill:'none','stroke-linejoin':'round'});
   const todayX=x(utc(r.date)),todayY=y(r.total),todayRadius=Math.min(20,Math.max(4,todayX-left+1),Math.max(4,right-todayX+1),todayY-top-1,bottom-todayY-1),todayTagX=clamp(todayX,left+20,right-20);
   draw('line',{x1:todayX,x2:todayX,y1:top,y2:bottom,stroke:'#a77926','stroke-width':lineWidth});
   draw('rect',{x:todayTagX-20,y:2,width:40,height:20,rx:4,fill:'#843b5b'});draw('text',{x:todayTagX,y:15,'text-anchor':'middle','font-size':10,fill:'#fff'},'今日');
@@ -122,5 +116,12 @@
   const status=el('p','omf-small','運勢を計算しています…');status.setAttribute('role','status');root.append(status);
   try{const rules=await load();const data=await g.OmifudaFortune.calculate({birth,birthTime:p.birthTime||'',sex:p.sex,date},rules);if(root.isConnected)result(root,data,rules,birth,p);}catch(e){if(root.isConnected)status.textContent='四柱推命：'+e.message;}
  }
- g.OmifudaFortuneView=Object.freeze({mount});
+ // 今日のアドバイス用。グラフを開かなくても同じ命式・日運を取得する。
+ async function calculateToday(birth,date){
+  const profile=read(birth);
+  if(!['male','female'].includes(profile.sex))return null;
+  const rules=await load();
+  return g.OmifudaFortune.calculate({birth,birthTime:profile.birthTime||'',sex:profile.sex,date},rules);
+ }
+ g.OmifudaFortuneView=Object.freeze({mount,calculateToday});
 })(window);
