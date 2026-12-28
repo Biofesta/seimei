@@ -1083,7 +1083,7 @@ function v2GogyoTriad(tenCount, jinCount, chiCount){
   // 「三格全体の調和に重大な問題」は今回指定された水・木・火の配置だけ。
   const critical=ten==='水' && jin==='木' && chi==='火';
   return '<div class="v2-gogyo-triad" aria-label="天格・主格・地格の陰陽五行の配置">'
-    +'<p class="v2-gogyo-intro">全1,000通りの系数の組み合わせ（陰陽五行125種類）の中で、以下の配置となります。</p>'
+    +'<p class="v2-gogyo-intro">陰陽五行全１０００種類の中で以下の配置です。</p>'
     +'<div class="v2-gogyo-triad-row">'+node(nodes[0])+v2GogyoEdge(topLeft)+node(nodes[1])+v2GogyoEdge(topRight)+node(nodes[2])+'</div>'
     +'<svg class="v2-gogyo-outer-line" viewBox="0 0 100 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 2 V38 H99 V2 '+outerHeads+'" fill="none" stroke="'+outer.color+'" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     +'<div class="v2-gogyo-outer-label" style="--v2-gogyo-edge:'+outer.color+'">'+outerLabel+'</div>'
@@ -1578,7 +1578,6 @@ function calculate(){
     `);
   }
 
-  out.push(`<div class="compat-detail-heading">【主格に対する詳細】</div>`);
 
   const addCompat = (title, sym, txt, adv) => {
     const isMain =
@@ -1597,8 +1596,6 @@ function calculate(){
     `);
   };
 
-  addCompat('成功・発展運（主格⇔天格）',  sSucc.symbol, sSucc.text, sSucc.advice);
-  addCompat('基礎運（主格⇔地格）',        sFoun.symbol, sFoun.text, sFoun.advice);
   out.push(v2GogyoPair('environment_adaptation', jin, gai));
   addCompat('環境適応性（対人・職業）',  sRela.symbol, sRela.text, sRela.advice);
   out.push(v2GogyoPair('stability', jin, sou));
