@@ -582,6 +582,109 @@
     }
   }
 
+  /* 御身札V2.0 陰陽五行の配置図（診断・評価の計算には関与しない） */
+  .v2-gogyo-triad,
+  .v2-gogyo-pair {
+    box-sizing:border-box;
+    width:100%;
+    margin:8px 0 14px;
+    padding:12px 10px;
+    border:1px solid #ddd;
+    border-radius:12px;
+    background:#fff;
+    line-height:1.5;
+    break-inside:avoid;
+  }
+  .v2-gogyo-intro { margin:0 0 10px; font-size:14px; font-weight:600; text-align:center; }
+  .v2-gogyo-triad { --v2-gogyo-gap:40px; --v2-gogyo-span-extra:26.6667px; }
+  .v2-gogyo-triad-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) var(--v2-gogyo-gap) minmax(0,1fr) var(--v2-gogyo-gap) minmax(0,1fr);
+    align-items:end;
+    padding-top:22px;
+  }
+  .v2-gogyo-node {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    min-width:0;
+    height:82px;
+    box-sizing:border-box;
+    color:#fff;
+    border-radius:8px;
+    text-align:center;
+    background:var(--v2-gogyo-color);
+  }
+  .v2-gogyo-node-label { font-size:clamp(11px,2.4vw,15px); font-weight:600; white-space:nowrap; }
+  .v2-gogyo-node-element { font-size:clamp(22px,5vw,32px); font-weight:700; line-height:1.15; }
+  .v2-gogyo-edge {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--v2-gogyo-edge);
+    min-width:0;
+  }
+  .v2-gogyo-triad-row .v2-gogyo-edge { height:82px; }
+  .v2-gogyo-triad-row .v2-gogyo-edge-label {
+    position:absolute;
+    top:-23px;
+    left:50%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    font-size:12px;
+    line-height:20px;
+  }
+  .v2-gogyo-edge svg { width:100%; max-width:44px; height:20px; display:block; }
+  .v2-gogyo-outer-line {
+    display:block;
+    width:calc(66.6667% + var(--v2-gogyo-span-extra));
+    height:42px;
+    margin:4px auto 0;
+    overflow:visible;
+  }
+  .v2-gogyo-outer-label { margin:3px 0 0; color:var(--v2-gogyo-edge); text-align:center; font-weight:700; font-size:16px; }
+  .v2-gogyo-outer-note { margin:4px 0 0; color:#c63232; text-align:center; font-size:13px; }
+  .v2-gogyo-pair-heading { font-size:16px; font-weight:700; margin:20px 0 7px; }
+  .v2-gogyo-pair-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);
+    align-items:center;
+  }
+  .v2-gogyo-pair-box {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:58px;
+    min-width:0;
+    box-sizing:border-box;
+    border:3px solid var(--v2-gogyo-color);
+    border-radius:7px;
+    background:#fff;
+    color:#222;
+    font-size:15px;
+    font-weight:700;
+    text-align:center;
+  }
+  .v2-gogyo-pair-row .v2-gogyo-edge { flex-direction:column; gap:1px; line-height:1.25; }
+  .v2-gogyo-pair-relation-label { font-size:11px; color:#666; white-space:nowrap; }
+  .v2-gogyo-pair-row .v2-gogyo-edge-label { font-size:11px; font-weight:600; white-space:nowrap; }
+  .v2-gogyo-pair-description { margin:9px 0 0; font-size:14px; line-height:1.7; }
+  @media(max-width:520px) {
+    .v2-gogyo-triad, .v2-gogyo-pair { padding:10px 6px; }
+    .v2-gogyo-triad { --v2-gogyo-gap:30px; --v2-gogyo-span-extra:20px; }
+    .v2-gogyo-node, .v2-gogyo-triad-row .v2-gogyo-edge { height:68px; }
+    .v2-gogyo-node-label { font-size:11px; }
+    .v2-gogyo-triad-row .v2-gogyo-edge-label { font-size:10px; }
+    .v2-gogyo-pair-row { grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr); }
+    .v2-gogyo-pair-box { height:54px; font-size:14px; }
+    .v2-gogyo-intro, .v2-gogyo-pair-description { font-size:13px; }
+  }
+  @media(max-width:360px) {
+    .v2-gogyo-node-label { font-size:10px; }
+  }
+
 </style>
 </head>
 
@@ -939,6 +1042,66 @@ function mark(sym) {
 
 /* ---------- 三才：diagnosis_triad_free.json 用 ---------- */
 /* 末尾1桁から「1_2 / 3_4 / 5_6 / 7_8 / 9_10」に分類 */
+/* ---------- V2.0 陰陽五行の関係図（表示専用） ---------- */
+const V2_GOGYO_COLORS = Object.freeze({
+  '木':'#307D50', '火':'#B83C3C', '土':'#9A7025', '金':'#6E7781', '水':'#226DA9'
+});
+const V2_GOGYO_GROUP_LABEL = Object.freeze({
+  '木':'1・2', '火':'3・4', '土':'5・6', '金':'7・8', '水':'9・0'
+});
+function v2GogyoRelation(left, right){
+  const cycle = ['木','火','土','金','水'];
+  const delta = (cycle.indexOf(right)-cycle.indexOf(left)+5)%5;
+  if(delta===0) return {label:'同一五行', direction:0, color:'#6e7781', phrase:left+'・'+right};
+  const sheng = delta===1 || delta===4;
+  const direction = delta===1 || delta===2 ? 1 : -1;
+  const from = direction===1 ? left : right;
+  const to = direction===1 ? right : left;
+  return {label:sheng?'相生':'相剋', direction, color:sheng?'#307D50':'#C63232', phrase:from+(sheng?'生':'剋')+to};
+}
+function v2GogyoArrow(rel){
+  const heads = rel.direction===1 ? 'M31 4 L38 10 L31 16'
+    : rel.direction===-1 ? 'M9 4 L2 10 L9 16'
+    : 'M9 4 L2 10 L9 16 M31 4 L38 10 L31 16';
+  return '<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 10 H38 '+heads+'" fill="none" stroke="'+rel.color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function v2GogyoEdge(rel, pair=false){
+  return '<div class="v2-gogyo-edge" style="--v2-gogyo-edge:'+rel.color+'" aria-label="'+rel.label+'（'+rel.phrase+'）">'
+    +(pair?'<span class="v2-gogyo-pair-relation-label">相互関係</span>':'')
+    +'<span class="v2-gogyo-edge-label">'+rel.label+'</span>'+v2GogyoArrow(rel)+'</div>';
+}
+function v2GogyoTriad(tenCount, jinCount, chiCount){
+  const nodes = [['天格',toGogyo(tenCount)],['主格',toGogyo(jinCount)],['地格',toGogyo(chiCount)]];
+  const [ten,jin,chi] = nodes.map(x=>x[1]);
+  const topLeft=v2GogyoRelation(ten,jin), topRight=v2GogyoRelation(jin,chi);
+  const outer=v2GogyoRelation(ten,chi);
+  const node = ([label,el])=>'<div class="v2-gogyo-node" style="--v2-gogyo-color:'+V2_GOGYO_COLORS[el]+'"><span class="v2-gogyo-node-label">'+label+' '+V2_GOGYO_GROUP_LABEL[el]+'</span><strong class="v2-gogyo-node-element">'+el+'</strong></div>';
+  const outerHeads=outer.direction===1?'M96 12 L99 2 L102 12'
+    :outer.direction===-1?'M-2 12 L1 2 L4 12'
+    :'M-2 12 L1 2 L4 12 M96 12 L99 2 L102 12';
+  const outerLabel='天地'+outer.label+'（'+outer.phrase+'）';
+  // 「三格全体の調和に重大な問題」は今回指定された水・木・火の配置だけ。
+  const critical=ten==='水' && jin==='木' && chi==='火';
+  return '<div class="v2-gogyo-triad" aria-label="天格・主格・地格の陰陽五行の配置">'
+    +'<p class="v2-gogyo-intro">全1,000通りの系数の組み合わせ（陰陽五行125種類）の中で、以下の配置となります。</p>'
+    +'<div class="v2-gogyo-triad-row">'+node(nodes[0])+v2GogyoEdge(topLeft)+node(nodes[1])+v2GogyoEdge(topRight)+node(nodes[2])+'</div>'
+    +'<svg class="v2-gogyo-outer-line" viewBox="0 0 100 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1 2 V38 H99 V2 '+outerHeads+'" fill="none" stroke="'+outer.color+'" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    +'<div class="v2-gogyo-outer-label" style="--v2-gogyo-edge:'+outer.color+'">'+outerLabel+'</div>'
+    +(critical?'<p class="v2-gogyo-outer-note">三格全体の調和に重大な問題</p>':'')
+    +'</div>';
+}
+function v2GogyoPair(category, jinCount, otherCount){
+  const main=toGogyo(jinCount), other=toGogyo(otherCount);
+  const outer=category==='environment_adaptation';
+  const label=outer?'外格':'総格';
+  const title=outer?'② 環境適応能力（主格と外格）':'③ 全体のバランス（主格と総格）';
+  const description=outer?'人間関係や社会環境への適応能力を診断し、相生・相剋の関係と既存の診断文を表示します。':'主格と総格の誘導エネルギーの関係から、全体の安定性を診断します。';
+  const box=(name,el)=>'<div class="v2-gogyo-pair-box" style="--v2-gogyo-color:'+V2_GOGYO_COLORS[el]+'" aria-label="'+name+'（'+el+'）">'+name+'</div>';
+  return '<div class="v2-gogyo-pair-heading">'+title+'</div>'
+    +'<div class="v2-gogyo-pair"><div class="v2-gogyo-pair-row">'+box('主格',main)+v2GogyoEdge(v2GogyoRelation(main,other),true)+box(label,other)+'</div>'
+    +'<p class="v2-gogyo-pair-description">'+description+'</p></div>';
+}
+
 function getKeisuGroup(n){
   const d = Math.abs(n) % 10;
   if(d===1 || d===2) return '1_2';
@@ -1406,6 +1569,7 @@ function calculate(){
       : `<span class="sansai-overall-symbol">${sansaiRating}</span>`;
     out.push(`
       <div class="sansai-overall-box">
+        ${v2GogyoTriad(ten, jin, chi)}
         <div class="detail-label">【総合診断 ⇒ ${sansaiMark}】</div>
         <div class="detail-text">${wrapZenkaku(sansaiText.diagnosis || '')}</div>
         <div class="advice-label">［アドバイス］</div>
@@ -1435,7 +1599,9 @@ function calculate(){
 
   addCompat('成功・発展運（主格⇔天格）',  sSucc.symbol, sSucc.text, sSucc.advice);
   addCompat('基礎運（主格⇔地格）',        sFoun.symbol, sFoun.text, sFoun.advice);
+  out.push(v2GogyoPair('environment_adaptation', jin, gai));
   addCompat('環境適応性（対人・職業）',  sRela.symbol, sRela.text, sRela.advice);
+  out.push(v2GogyoPair('stability', jin, sou));
   addCompat('総合安定性（主格⇔総画）',  sOver.symbol, sOver.text, sOver.advice);
 
   /* ★ 陰陽五行診断「要注意」の共通注釈（診断の評価には影響しない） */
